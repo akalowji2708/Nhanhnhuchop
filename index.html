@@ -851,7 +851,7 @@
                 </div>
 
                 <div style="display:flex;gap:6px;margin-bottom:8px;">
-                    <select class="sub-btn" onchange="setMc(this.value); this.blur();"><option value="f">MC Chibi nữ</option><option value="m">MC Chibi nam</option></select>
+                    <select class="sub-btn" onchange="setMc(this.value); this.blur();"><option value="f">MC Chibi nữ</option><option value="m">MC Chibi nam</option><option value="both">MC cặp Nam & Nữ</option></select>
                     <select class="sub-btn" onchange="setPlayer(this.value); this.blur();"><option value="f">Thí sinh nữ</option><option value="m">Thí sinh nam</option></select>
                     <button class="sub-btn" onclick="toggleSound(this); this.blur();">🔊 Tiếng</button>
                 </div>
@@ -2300,65 +2300,69 @@
         const hands = inst(box(0.13, 0.42, 0.13));
         const handsR = inst(box(0.13, 0.42, 0.13));
         // Gậy cổ vũ phát sáng (Penlights) trên tay khán giả Chibi
-        const glowSticks = inst(new THREE.CylinderGeometry(0.045, 0.045, 0.52, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-        const eyeGeoFlat = new THREE.SphereGeometry(0.046, 10, 8);
-        eyeGeoFlat.scale(0.35, 1.15, 0.9);
-        const eyes = [
-            inst(eyeGeoFlat, new THREE.MeshBasicMaterial({ color: 0x120824 })),
-            inst(eyeGeoFlat, new THREE.MeshBasicMaterial({ color: 0x120824 }))
-        ];
-
+        const glowSticks = inst(cyl(0.03, 0.03, 0.48), new THREE.MeshBasicMaterial({ color: 0xffffff }));
         const col = new THREE.Color();
-        const shirts = [0xff1744, 0x00b0ff, 0xffd600, 0x00e676, 0xffffff, 0xd500f9, 0xff6d00];
+        const shirts = [0xff1744, 0x00e5ff, 0xffd600, 0x00e676, 0xd500f9, 0xff6d00, 0xffffff];
+        const glowColors = [0x00e5ff, 0xff4081, 0xffd600, 0x00e676];
         seats.forEach((q, i) => {
             bodies.setColorAt(i, col.setHex(shirts[i % shirts.length]));
             hands.setColorAt(i, col);
             handsR.setColorAt(i, col);
-            glowSticks.setColorAt(i, col.setHex(neon[i % 3]));
-            heads.setColorAt(i, col.setHex([0xffe0c4, 0xffd1ad, 0xffe8d6][i % 3]));
-            hairs.setColorAt(i, col.setHex([0x1c1033, 0x4a1942, 0x0d1b3e, 0x5c2c16][i % 4]));
+            glowSticks.setColorAt(i, col.setHex(glowColors[i % glowColors.length]));
+            heads.setColorAt(i, col.setHex([0xffe0c4, 0xffd2b0, 0xffe8d6][i % 3]));
+            hairs.setColorAt(i, col.setHex([0x1a0c2e, 0x4a154b, 0x004d40, 0xb71c1c, 0x1565c0][i % 5]));
         });
-
+        const eyes = [inst(ball(0.042), new THREE.MeshBasicMaterial({ color: 0x120824 })), inst(ball(0.042), new THREE.MeshBasicMaterial({ color: 0x120824 }))];
         const dummy = new THREE.Object3D();
-        function put(mesh, i, x, y, z, rz = 0) {
+        function put(mesh, i, x, y, z, rz) {
             dummy.position.set(x, y, z);
-            dummy.rotation.set(0, 0, rz);
+            dummy.rotation.set(0, 0, rz || 0);
+            dummy.scale.set(1, 1, 1);
+            dummy.updateMatrix();
+            mesh.setMatrixAt(i, dummy.matrix);
+        }
+        function putEye(mesh, i, x, y, z) {
+            dummy.position.set(x, y, z);
+            dummy.rotation.set(0, 0, 0);
+            dummy.scale.set(0.35, 1.35, 1.0);
             dummy.updateMatrix();
             mesh.setMatrixAt(i, dummy.matrix);
         }
 
-        // MC Full Chibi đứng bên bục
+        // MC Full Chibi đứng bên bục (hỗ trợ 1 MC hoặc cặp đôi MC Nam & Nữ)
         const mc = new THREE.Group();
         mc.position.set(-4.8, 0, 5.5);
         mc.rotation.y = 0.52;
         scene.add(mc);
-        let mcArms = [], mcHeadObj = null;
+        let mcChars = [];
 
-        function setMc(g) {
-            mcGender = g;
-            while (mc.children.length) mc.remove(mc.children[0]);
+        function buildSingleMcChibi(g, offsetX) {
+            const charGroup = new THREE.Group();
+            charGroup.position.set(offsetX, 0, 0);
+            mc.add(charGroup);
+
             const f = g === 'f';
             const cloth = toon(f ? 0xff1744 : 0x2979ff);
 
             // Chân Chibi ngắn năng động
             [-1, 1].forEach(s => {
-                limbToon(mc, V(s * 0.16, 1.05, 0), V(s * 0.17, 0.14, 0), f ? 0.12 : 0.15, f ? 0.08 : 0.11, f ? skinMat : cloth);
-                blobToon(mc, toon(f ? 0xffd600 : 0x1a1033), 0.13, s * 0.17, 0.08, 0.08, 1, 0.65, 1.6, 1.06);
+                limbToon(charGroup, V(s * 0.16, 1.05, 0), V(s * 0.17, 0.14, 0), f ? 0.12 : 0.15, f ? 0.08 : 0.11, f ? skinMat : cloth);
+                blobToon(charGroup, toon(f ? 0xffd600 : 0x1a1033), 0.13, s * 0.17, 0.08, 0.08, 1, 0.65, 1.6, 1.06);
             });
 
-            makeChibiTorso(mc, f, 1.0, cloth);
+            makeChibiTorso(charGroup, f, 1.0, cloth);
             if (f) {
-                latheToon(mc, [[0.52, 0], [0.4, 0.28], [0.28, 0.52], [0.22, 0.66]], toon(0xff4081), 0.56);
+                latheToon(charGroup, [[0.52, 0], [0.4, 0.28], [0.28, 0.52], [0.22, 0.66]], toon(0xff4081), 0.56);
             } else {
-                limbToon(mc, V(0, 1.72, 0.28), V(0, 1.42, 0.27), 0.03, 0.05, toon(0xffd600));
+                limbToon(charGroup, V(0, 1.72, 0.28), V(0, 1.42, 0.27), 0.03, 0.05, toon(0xffd600));
             }
 
-            mcHeadObj = makeChibiHead(mc, f, 2.28, f ? 0x4a154b : 0x14102b, f ? '#00e5ff' : '#ffd600', false);
+            const headObj = makeChibiHead(charGroup, f, 2.28, f ? 0x4a154b : 0x14102b, f ? '#00e5ff' : '#ffd600', false);
 
-            mcArms = [-1, 1].map(s => {
+            const arms = [-1, 1].map(s => {
                 const a = new THREE.Group();
                 a.position.set(s * (f ? 0.32 : 0.38), 1.66, 0);
-                mc.add(a);
+                charGroup.add(a);
                 const el = V(s * 0.15, -0.34, 0.04);
                 const hd = s < 0 ? V(-0.16, -0.68, 0.08) : V(-0.14, -0.18, 0.36);
                 limbToon(a, V(0, 0, 0), el, 0.11, 0.085, cloth);
@@ -2371,11 +2375,32 @@
                 }
                 return a;
             });
+
+            return { group: charGroup, arms, headObj, phase: f ? 0 : 1.4 };
         }
-        setMc('f');
 
         const mcPodium = part(scene, cyl(1.55, 1.75, 0.2), toon(0x00e5ff), -4.8, 0.04, 5.5);
         addOutline(mcPodium, 1.04);
+
+        function setMc(g) {
+            mcGender = g;
+            while (mc.children.length) mc.remove(mc.children[0]);
+            mcChars = [];
+
+            if (g === 'both') {
+                mc.position.set(-5.15, 0, 5.5);
+                mcPodium.position.set(-5.15, 0.04, 5.5);
+                mcPodium.scale.set(1.48, 1, 1.15);
+                mcChars.push(buildSingleMcChibi('f', -0.78));
+                mcChars.push(buildSingleMcChibi('m', 0.78));
+            } else {
+                mc.position.set(-4.8, 0, 5.5);
+                mcPodium.position.set(-4.8, 0.04, 5.5);
+                mcPodium.scale.set(1, 1, 1);
+                mcChars.push(buildSingleMcChibi(g, 0));
+            }
+        }
+        setMc('f');
 
         function reactToAnswer(ok) {
             const now = clock.getElapsedTime();
@@ -2385,7 +2410,9 @@
             rimLight.color.setHex(ok ? 0xffd600 : 0x00e5ff);
 
             if (playerFaceCtrl) playerFaceCtrl.setMood(ok ? 'happy' : 'dizzy');
-            if (mcHeadObj) mcHeadObj.setMood(ok ? 'happy' : 'dizzy');
+            mcChars.forEach(c => {
+                if (c.headObj) c.headObj.setMood(ok ? 'happy' : 'dizzy');
+            });
             auraGroup.visible = ok;
         }
 
@@ -2395,17 +2422,25 @@
                 drawLed('NHANH NHƯ CHỚP!', '#4a148c', '#120636');
                 rimLight.color.setHex(0xff4081);
                 if (playerFaceCtrl) playerFaceCtrl.setMood('normal');
-                if (mcHeadObj) mcHeadObj.setMood('normal');
+                mcChars.forEach(c => {
+                    if (c.headObj) c.headObj.setMood('normal');
+                });
                 auraGroup.visible = false;
             }
-
-            // Xoay hào quang Shounen quanh thí sinh khi trả lời đúng
-            if (auraGroup.visible) {
-                auraRing.rotation.z = t * 5;
-                auraSpikes.forEach((sp, idx) => {
-                    sp.scale.y = 0.8 + Math.sin(t * 16 + idx) * 0.45;
-                });
-            }
+            // MC Chibi nhún nhảy & vung tay hào hứng (hỗ trợ cả 1 MC hoặc 2 MC Nam & Nữ)
+            mcChars.forEach(c => {
+                const ph = c.phase;
+                if (c.arms.length >= 2) {
+                    c.arms[0].rotation.x = mood > 0 ? -1.4 + Math.sin(t * 15 + ph) * 0.25 : Math.sin(t * 2.5 + ph) * 0.18;
+                    c.arms[0].rotation.z = mood > 0 ? -0.55 : -0.1;
+                    c.arms[1].rotation.x = Math.sin(t * 3 + ph) * 0.08;
+                }
+                if (c.headObj) {
+                    c.headObj.group.rotation.x = mood < 0 ? 0.28 : Math.sin(t * 2.5 + ph) * 0.05;
+                    c.headObj.group.rotation.y = Math.sin(t * 1.1 + ph) * 0.22;
+                }
+                c.group.position.y = mood > 0 ? Math.abs(Math.sin(t * 9 + ph)) * 0.22 : Math.abs(Math.sin(t * 2.2 + ph)) * 0.03;
+            });
 
             // Khán giả Chibi nhảy nhót và vẫy gậy cổ vũ
             seats.forEach((q, i) => {
@@ -2413,7 +2448,7 @@
                 const y = q.y + up, droop = mood < 0 ? -0.14 : 0;
                 put(bodies, i, q.x, y + 0.28, q.z);
                 put(heads, i, q.x, y + 0.94 + droop, q.z);
-                eyes.forEach((m, k) => put(m, i, q.x - q.side * 0.405, y + 0.93 + droop, q.z + (k ? 0.085 : -0.085)));
+                eyes.forEach((m, k) => putEye(m, i, q.x - q.side * 0.405, y + 0.93 + droop, q.z + (k ? 0.085 : -0.085)));
                 put(hairs, i, q.x + q.side * 0.05, y + 0.99 + droop, q.z);
 
                 const hy = mood > 0 ? 1.15 : mood < 0 ? 0.82 : 0.48;
@@ -2429,18 +2464,6 @@
                 b.rotation.z = Math.sin(t * 0.8 + i) * 0.38;
                 b.rotation.x = Math.cos(t * 0.6 + i) * 0.22;
             });
-
-            // MC Chibi nhún nhảy & vung tay hào hứng
-            if (mcArms.length >= 2) {
-                mcArms[0].rotation.x = mood > 0 ? -1.4 + Math.sin(t * 15) * 0.25 : Math.sin(t * 2.5) * 0.18;
-                mcArms[0].rotation.z = mood > 0 ? -0.55 : -0.1;
-                mcArms[1].rotation.x = Math.sin(t * 3) * 0.08;
-            }
-            if (mcHeadObj) {
-                mcHeadObj.group.rotation.x = mood < 0 ? 0.28 : Math.sin(t * 2.5) * 0.05;
-                mcHeadObj.group.rotation.y = Math.sin(t * 1.1) * 0.22;
-            }
-            mc.position.y = mood > 0 ? Math.abs(Math.sin(t * 9)) * 0.22 : Math.abs(Math.sin(t * 2.2)) * 0.03;
         }
 
         const clock = new THREE.Clock();
