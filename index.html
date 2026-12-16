@@ -268,11 +268,11 @@
             background: linear-gradient(90deg, #ff6d00, #ff1744);
             border: 3px solid #120924;
             border-bottom: none;
-            padding: 6px 20px;
-            font-size: 16px;
+            padding: 8px 24px;
+            font-size: 19px;
             font-weight: 900;
             color: #fffde7;
-            border-radius: 12px 12px 0 0;
+            border-radius: 14px 14px 0 0;
             letter-spacing: 0.8px;
             text-shadow: 1.5px 1.5px 0 #120924;
             box-shadow: 3px 0 0 #120924;
@@ -282,9 +282,9 @@
             background: linear-gradient(180deg, #251152 0%, #10062b 100%);
             border: 3px solid #00e5ff;
             border-bottom: none;
-            padding: 4px 28px;
+            padding: 6px 32px;
             font-family: 'Bangers', 'Oswald', sans-serif;
-            font-size: 38px;
+            font-size: 44px;
             letter-spacing: 2.5px;
             color: #ffd600;
             text-shadow: 2px 2px 0 #120924, 0 0 12px rgba(255, 214, 0, 0.75);
@@ -306,7 +306,7 @@
 
         .question-banner {
             width: 100%;
-            min-height: 92px;
+            min-height: 112px;
             background: linear-gradient(135deg, rgba(22, 11, 56, 0.96) 0%, rgba(44, 18, 99, 0.97) 50%, rgba(22, 11, 56, 0.96) 100%);
             border: 4px solid #ffd600;
             box-shadow: 0 7px 0 #0b041f, 0 10px 28px rgba(255, 109, 0, 0.45), inset 0 0 20px rgba(0, 229, 255, 0.25);
@@ -314,7 +314,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 15px 44px;
+            padding: 20px 52px;
             text-align: center;
             clip-path: polygon(24px 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 24px 100%, 0 50%);
             cursor: pointer;
@@ -322,7 +322,7 @@
         }
 
         .question-text {
-            font-size: 29px;
+            font-size: 36px;
             font-weight: 900;
             line-height: 1.35;
             color: #ffffff;
@@ -330,9 +330,9 @@
         }
 
         .answer-hint {
-            font-size: 18px;
+            font-size: 21px;
             color: #ffd600;
-            margin-top: 6px;
+            margin-top: 8px;
             font-weight: 800;
             text-shadow: 1.5px 1.5px 0 #0c0521;
             display: none;
@@ -343,19 +343,19 @@
             width: 100%;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 12px;
+            gap: 14px;
+            margin-top: 14px;
             padding: 0 12px;
         }
 
         .mcq-option {
             background: linear-gradient(135deg, rgba(19, 12, 48, 0.95), rgba(36, 20, 84, 0.95));
             border: 3px solid #00e5ff;
-            border-radius: 14px;
-            padding: 13px 20px;
+            border-radius: 16px;
+            padding: 17px 24px;
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 18px;
             cursor: pointer;
             transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.16s, box-shadow 0.16s;
             box-shadow: 0 5px 0 #09041c, 0 6px 15px rgba(0, 0, 0, 0.65);
@@ -396,16 +396,16 @@
         }
 
         .mcq-badge {
-            width: 44px;
-            height: 44px;
-            border-radius: 10px;
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
             transform: rotate(-6deg);
             background: linear-gradient(135deg, #ffd600, #ff6d00);
             border: 2.5px solid #120924;
             color: #120924;
             font-family: 'Bangers', 'Montserrat', sans-serif;
             font-weight: 900;
-            font-size: 26px;
+            font-size: 31px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -414,7 +414,7 @@
         }
 
         .mcq-label {
-            font-size: 24px;
+            font-size: 29px;
             font-weight: 800;
             color: #ffffff;
             text-shadow: 1.5px 1.5px 0 #0b041f;
@@ -2506,8 +2506,8 @@
             const shot = elapsed < cutUntil ? cutShot : cameraMode;
             let pos, look, k = 0.06;
             if (shot === 0) {
-                pos = new THREE.Vector3(p.x + 6, p.y + 3.6, p.z + 8.5);
-                look = new THREE.Vector3(p.x - 1.6, p.y + 1.6, p.z - 2);
+                pos = new THREE.Vector3(p.x + 7.6, p.y + 4.4, p.z + 11.2);
+                look = new THREE.Vector3(p.x - 1.4, p.y + 1.35, p.z - 1.8);
             } else if (shot === 1) {
                 pos = new THREE.Vector3(Math.sin(elapsed * 0.15) * 8, 12, 27);
                 look = new THREE.Vector3(0, 4.5, -6); k = 0.04;
