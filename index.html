@@ -247,13 +247,31 @@
         /* ================= KHUNG CÂU HỎI & TRẮC NGHIỆM PHONG CÁCH SKILL CARD ANIME ================= */
         .bottom-broadcast-bar {
             position: absolute;
-            bottom: 18px;
-            left: 168px;
+            bottom: 24px;
             right: 28px;
             display: flex;
             flex-direction: column;
             align-items: flex-end;
             pointer-events: auto;
+        }
+
+        .top-bar-meta {
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+        }
+
+        .timer-box {
+            background: linear-gradient(180deg, #251152 0%, #10062b 100%);
+            border: 3px solid #00e5ff;
+            border-radius: 12px;
+            padding: 8px 34px;
+            font-family: 'Bangers', 'Oswald', sans-serif;
+            font-size: 46px;
+            letter-spacing: 2.5px;
+            color: #ffd600;
+            text-shadow: 2px 2px 0 #120924, 0 0 12px rgba(255, 214, 0, 0.75);
+            box-shadow: 0 5px 0 #0b041f, 0 0 18px rgba(0, 229, 255, 0.45);
         }
 
         .top-bar-meta {
@@ -916,35 +934,10 @@
             </div>
         </div>
 
-        <!-- Khung câu hỏi + 4 đáp án Skill Card phía dưới -->
+        <!-- Đồng hồ đếm ngược góc dưới bên phải (đã bỏ khung câu hỏi) -->
         <div class="bottom-broadcast-bar" id="broadcast-bar">
             <div class="top-bar-meta">
-                <div style="display:flex;align-items:flex-end;gap:10px;">
-                    <div class="q-counter-badge" id="q-counter-badge">ĐỀ 1</div>
-                </div>
                 <div class="timer-box" id="timer-display">02:00</div>
-            </div>
-            <div class="question-banner" onclick="toggleAnswerHint()" title="Bấm vào khung câu hỏi để MC xem nhanh đáp án">
-                <div class="question-text" id="question-text"></div>
-                <div class="answer-hint" id="answer-hint"></div>
-            </div>
-            <div class="mcq-grid" id="mcq-grid">
-                <div class="mcq-option" id="opt-0" onclick="selectMcqOption(0)">
-                    <div class="mcq-badge">A</div>
-                    <div class="mcq-label" id="opt-text-0"></div>
-                </div>
-                <div class="mcq-option" id="opt-1" onclick="selectMcqOption(1)">
-                    <div class="mcq-badge">B</div>
-                    <div class="mcq-label" id="opt-text-1"></div>
-                </div>
-                <div class="mcq-option" id="opt-2" onclick="selectMcqOption(2)">
-                    <div class="mcq-badge">C</div>
-                    <div class="mcq-label" id="opt-text-2"></div>
-                </div>
-                <div class="mcq-option" id="opt-3" onclick="selectMcqOption(3)">
-                    <div class="mcq-badge">D</div>
-                    <div class="mcq-label" id="opt-text-3"></div>
-                </div>
             </div>
         </div>
     </div>
@@ -2620,10 +2613,16 @@
         }
 
         function renderQuestion() {
-            if (questionsList.length === 0) return;
-            const total = questionsList.length;
+            const qText = document.getElementById('question-text');
             const mcqGrid = document.getElementById('mcq-grid');
             const hintEl = document.getElementById('answer-hint');
+            const badgeEl = document.getElementById('q-counter-badge');
+            if (!qText || !mcqGrid || !hintEl || !badgeEl) {
+                isAnsweringLocked = false;
+                return;
+            }
+            if (questionsList.length === 0) return;
+            const total = questionsList.length;
 
             // Khi đã đi hết toàn bộ câu hỏi trong bộ đề (không xoay vòng về câu 1)
             if (currentQIndex >= total) {
@@ -2654,6 +2653,7 @@
                 for (let i = 0; i < 4; i++) {
                     const optEl = document.getElementById(`opt-${i}`);
                     const textEl = document.getElementById(`opt-text-${i}`);
+                    if (!optEl || !textEl) continue;
                     optEl.classList.remove('correct-choice', 'wrong-choice');
                     if (item.options[i]) {
                         optEl.style.display = 'flex';
